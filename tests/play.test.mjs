@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Game } from "../site/js/game.js";
-import { stored, visit } from "./browser.mjs";
+import { moving, showMoves, stored, visit } from "./browser.mjs";
 import { played } from "./samples.mjs";
 
 const saved = async (page) => (await stored(page, "mahjong-games"))?.[0];
@@ -15,7 +15,7 @@ async function tap(page, i) {
 }
 
 test("a new game: choosing, taking away, refusing, undoing, hint", async (t) => {
-  const { page, shot, problems } = await visit(t);
+  const { page, shot, problems } = await visit(t, { reduced: true });
   await shot("play");
   await page.click('[data-layout="turtle"]');
   await seen(page);
@@ -25,7 +25,8 @@ test("a new game: choosing, taking away, refusing, undoing, hint", async (t) => 
   assert.equal(await page.getAttribute(`[data-tile="${a}"]`, "aria-pressed"), "true");
   await page.waitForTimeout(100);
   await shot("chosen");
-  await tap(page, b);
+  const fading = await moving(page, (i) => document.querySelector(`[data-tile="${i}"]`).click(), b);
+  assert.ok(fading.includes("opacity") && fading.includes("scale"), `the pair is seen going: ${fading}`);
   assert.deepEqual((await saved(page)).moves, [[a, b]]);
   await page.waitForSelector(`[data-tile="${a}"]`, { state: "hidden" });
   game.remove(a, b);
@@ -44,7 +45,7 @@ test("a new game: choosing, taking away, refusing, undoing, hint", async (t) => 
 test("the last pairs, up to the congratulations", async (t) => {
   let game;
   for (let seed = 1; !game || game.left !== 8 || game.shuffles; seed++) game = played(start("garden", seed), 8);
-  const { page, shot, problems } = await visit(t, { query: "?show=balloons", data: kept(game) });
+  const { page, shot, problems } = await visit(t, { query: "?show=balloons", reduced: true, data: kept(game) });
   await page.click('[data-layout="garden"]');
   await seen(page);
   while (!game.isWon) {
@@ -54,6 +55,7 @@ test("the last pairs, up to the congratulations", async (t) => {
     game.remove(...pair);
     await page.waitForTimeout(520);
   }
+  await showMoves(page);
   await page.waitForSelector(".finish");
   await shot("won");
   assert.deepEqual(problems, []);

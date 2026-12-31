@@ -1,7 +1,6 @@
 // The tiles on the screen.
 import { boardOf } from "./game.js";
-import { calm } from "./play.js";
-import { settings } from "./settings.js";
+import { calm, settings } from "./settings.js";
 import { play } from "./sounds.js";
 import { k, t } from "./texts.js";
 import { ask, el, iconButton } from "./ui.js";
@@ -63,7 +62,7 @@ export function createBoard(game, host) {
     play("snap");
     host.changed();
     draw();
-    if (game.isWon) setTimeout(won, calm.matches ? 0 : 350); else setTimeout(check, 450);
+    if (game.isWon) setTimeout(won, calm() ? 0 : 450); else setTimeout(check, 450);
   }
   const won = () => host.complete({ detail: t("You cleared all %lld tiles.", game.there.length), figures: [[String(game.there.length), t("Tiles")], [String(game.hints), t("Hints")]], buttons: game.day === null ? [[t("New Game"), "again"]] : [] });
   function shuffle() {
