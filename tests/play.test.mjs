@@ -29,7 +29,8 @@ test("a new game: choosing, taking away, refusing, undoing, hint", async (t) => 
   assert.deepEqual((await saved(page)).moves, [[a, b]]);
   await page.waitForTimeout(400);
   assert.equal(await page.isVisible(`[data-tile="${a}"]`), false);
-  const blocked = game.there.findIndex((_, i) => !game.isFree(i) && !game.board.above[i].length);
+  game.remove(a, b);
+  const blocked = game.there.findIndex((there, i) => there && !game.isFree(i) && !game.board.above[i].some((j) => game.there[j]));
   await tap(page, blocked);
   assert.equal(await page.getAttribute(`[data-tile="${blocked}"]`, "aria-pressed"), "false");
   await page.click("#undo");
