@@ -56,6 +56,7 @@ test("the last pairs, up to the congratulations", async (t) => {
   }
   await page.waitForSelector(".finish");
   await shot("won");
+  assert.deepEqual(problems, []);
   assert.equal((await stored(page, "mahjong-results"))[0].won, true);
   await page.click("#done");
   await page.waitForSelector('[data-layout="garden"] .badge');
@@ -64,7 +65,7 @@ test("the last pairs, up to the congratulations", async (t) => {
 test("no pairs left: shuffling helps, or going back", async (t) => {
   let game;
   search: for (let seed = 1; ; seed++) { game = start("fortress", seed); for (;;) { const pairs = game.pairs(); if (!pairs.length) { if (game.left > 8) break search; break; } game.remove(...pairs.at(-1)); if (game.isWon) break; } }
-  const { page, shot } = await visit(t, { data: kept(game) }), { length } = game.moves;
+  const { page, shot, problems } = await visit(t, { data: kept(game) }), { length } = game.moves;
   await page.click('[data-layout="fortress"]');
   await page.waitForSelector('[data-answer="shuffle"]');
   await seen(page);
@@ -75,6 +76,7 @@ test("no pairs left: shuffling helps, or going back", async (t) => {
   await page.click("#shuffle");
   await page.waitForTimeout(450);
   assert.equal((await saved(page)).moves.at(-1), "x");
+  assert.deepEqual(problems, []);
 });
 
 for (const [name, size] of [["upright", { width: 834, height: 1112 }], ["sideways", { width: 1112, height: 834 }]]) {

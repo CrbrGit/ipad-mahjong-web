@@ -102,7 +102,7 @@ export class Game {
     const faces = dealt(this.board, this.there, pairs, new SeededRandom(mixed(this.seed, this.moves.length + 1)));
     if (!faces) return false;
     this.past.push([this.there, this.faces]);
-    this.faces = faces;
+    this.faces = faces.map((f, i) => f ?? this.faces[i]);
     this.moves.push("x");
     return true;
   }
