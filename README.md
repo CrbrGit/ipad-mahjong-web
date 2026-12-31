@@ -1,5 +1,7 @@
 # Mahjong for the web
 
+**Play it: https://crbrgit.github.io/ipad-mahjong-web/**
+
 Mahjong solitaire, the game of taking away matching tiles, as a web app for the iPad, usable offline from the Home Screen. Eight layouts from 44 to 144 tiles, a board of the day, hints, shuffling and undo without limit. Every board is dealt so that it can be cleared. English and French. No ads, no purchases, no tracking.
 
 No server code, no build step, no libraries. The app only connects to the server it comes from. The [iPad app](https://github.com/CrbrGit/ipad-mahjong) follows the same rules and reads the same backup files. Sisters: [2048](https://github.com/CrbrGit/ipad-2048-web), [solitaire](https://github.com/CrbrGit/ipad-solitaire-web), [word search](https://github.com/CrbrGit/ipad-wordsearch-web), [jigsaw](https://github.com/CrbrGit/ipad-jigsaw-web) and [colouring](https://github.com/CrbrGit/ipad-coloring-web).
@@ -8,6 +10,8 @@ No server code, no build step, no libraries. The app only connects to the server
 |---|---|
 
 ## Publish
+
+Every push to `main` that passes the tests is published on GitHub Pages. For a server of your own:
 
 Copy the contents of `site/` to any folder of a web server with **HTTPS and a certificate the iPad trusts**, and correct types for `.js`, `.svg` and `.webmanifest` files.
 
